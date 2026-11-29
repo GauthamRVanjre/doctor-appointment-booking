@@ -1,11 +1,11 @@
  'use client';
 import { ArrowRight, Loader2, Mic } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ClinicBrand } from './ClinicBrand';
+import { ClinicHeader } from './ClinicHeader';
 type Props = { isLoading: boolean; error: string | null; onStartConversation: () => void };
 export function QuickstartPreCallCard({isLoading, error, onStartConversation}: Props) {
  return <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 sm:px-10 lg:px-14">
- <header className="flex items-center justify-between gap-4 border-b border-border py-6 sm:py-8"><ClinicBrand /><span className="hidden items-center gap-2 rounded-full bg-secondary px-4 py-2 text-xs font-medium sm:flex"><Mic size={14}/>Voice appointment assistant</span></header>
+ <ClinicHeader />
  <main className="grid flex-1 items-center gap-10 py-12 md:grid-cols-[1.2fr_1fr] md:gap-12 lg:py-20">
  <div className="animate-fade-up text-left"><p className="mb-5 text-xs font-bold uppercase tracking-[0.18em] text-primary">Less typing. More talking.</p><h1 className="max-w-2xl text-4xl font-semibold leading-[1.12] tracking-[-0.045em] sm:text-5xl lg:text-[60px]">Your next appointment, a conversation away.</h1><p className="mt-6 max-w-lg text-base leading-7 text-muted-foreground sm:text-lg">Talk to our assistant to find a time with Dr. Ramesh. Review the details before you confirm.</p>
  <Button onClick={onStartConversation} disabled={isLoading} className="mt-8 h-14 gap-3 rounded-xl px-7 text-base font-semibold shadow-sm">{isLoading ? <Loader2 className="h-5 w-5 animate-spin"/> : <Mic className="h-5 w-5"/>}{isLoading ? 'Starting conversation…' : 'Start conversation'}{!isLoading && <ArrowRight className="ml-2 h-4 w-4"/>}</Button><p className="mt-3 text-xs text-muted-foreground">Microphone access required</p>{error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}

@@ -2,6 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import type { Appointment } from './appointment-history';
 import { ApprovalStore } from './approval';
 import { addDays, clinic, localDate, schedule, type Slot } from './config';
 
@@ -45,6 +46,16 @@ export class BookingService {
       ) STRICT;`);
     this.approvals = new ApprovalStore(clock);
   }
+  appointments(ids: string[]): Appointment[] {
+    if (!ids.length) return [];
+    const placeholders = ids.map(() => '?').join(', ');
+    return this.db.prepare(
+      `SELECT b.id, s.starts_at, s.timezone
+       FROM bookings b JOIN slots s ON s.id = b.slot_id
+       WHERE b.id IN (${placeholders}) ORDER BY s.starts_at DESC`,
+    ).all(...ids) as Appointment[];
+  }
+
   close(): void { this.db.close(); }
 
   find_doctors(input: unknown, conversation?: string): Result<{ doctors: (typeof clinic)[] }> {

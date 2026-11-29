@@ -1,22 +1,19 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { cookies } from 'next/headers';
 import { ClinicHeader } from '@/components/ClinicHeader';
-import { appointmentIds, type Appointment } from '@/lib/booking/appointment-history';
 import { clinic } from '@/lib/booking/config';
 import { postgresStore } from '@/lib/booking/postgres';
-import { BookingService } from '@/lib/booking/service';
+import { BookingService, type Appointment } from '@/lib/booking/service';
 
 export const metadata: Metadata = { title: 'My Appointments | Doc Care' };
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-async function readAppointments(ids: string[]): Promise<Appointment[]> {
-  if (!ids.length) return [];
-  if (process.env.DATABASE_URL || process.env.VERCEL) return postgresStore().appointments(ids);
+async function readAppointments(): Promise<Appointment[]> {
+  if (process.env.DATABASE_URL || process.env.VERCEL) return postgresStore().appointments();
   const store = new BookingService();
   try {
-    return store.appointments(ids);
+    return store.appointments();
   } finally {
     store.close();
   }
@@ -26,7 +23,7 @@ export default async function MyAppointmentsPage() {
   let appointments: Appointment[] = [];
   let unavailable = false;
   try {
-    appointments = await readAppointments(appointmentIds((await cookies()).getAll()));
+    appointments = await readAppointments();
   } catch {
     unavailable = true;
   }
@@ -35,12 +32,12 @@ export default async function MyAppointmentsPage() {
       <ClinicHeader current="/my-appointments" />
       <main className="mx-auto max-w-3xl py-10 sm:py-14">
         <h1 className="text-2xl font-semibold tracking-tight">My Appointments</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Confirmed demo bookings made in this browser.</p>
+        <p className="mt-2 text-sm text-muted-foreground">All confirmed demo bookings.</p>
         {unavailable ? (
           <p role="alert" className="mt-6 rounded-xl border border-border bg-card p-5">Appointments are temporarily unavailable. Try refreshing the page.</p>
         ) : appointments.length === 0 ? (
           <div className="mt-6 rounded-xl border border-border bg-card p-5">
-            <p>No confirmed appointments in this browser yet.</p>
+            <p>No confirmed demo appointments yet.</p>
             <Link href="/" className="mt-3 inline-block text-sm font-semibold text-primary underline">Book a demo appointment</Link>
           </div>
         ) : (

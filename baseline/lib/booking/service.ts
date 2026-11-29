@@ -2,13 +2,13 @@ import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import type { Appointment } from './appointment-history';
 import { ApprovalStore } from './approval';
 import { addDays, clinic, localDate, schedule, type Slot } from './config';
 
 type Failure = { ok: false; code: string; message: string };
 type Result<T> = ({ ok: true } & T) | Failure;
 export type Booking = { id: string; slot_id: string; demo_alias: string; created_at: string };
+export type Appointment = { id: string; starts_at: string; timezone: string };
 const fail = (code: string, message: string): Failure => ({ ok: false, code, message });
 const hash = (text: string) => createHash('sha256').update(text).digest('hex');
 const token = (value: unknown): value is string => typeof value === 'string' && /^[A-Za-z0-9:_-]{8,128}$/.test(value);
@@ -46,14 +46,12 @@ export class BookingService {
       ) STRICT;`);
     this.approvals = new ApprovalStore(clock);
   }
-  appointments(ids: string[]): Appointment[] {
-    if (!ids.length) return [];
-    const placeholders = ids.map(() => '?').join(', ');
+  appointments(): Appointment[] {
     return this.db.prepare(
       `SELECT b.id, s.starts_at, s.timezone
        FROM bookings b JOIN slots s ON s.id = b.slot_id
-       WHERE b.id IN (${placeholders}) ORDER BY s.starts_at DESC`,
-    ).all(...ids) as Appointment[];
+       ORDER BY s.starts_at DESC, b.id`,
+    ).all() as Appointment[];
   }
 
   close(): void { this.db.close(); }

@@ -1,8 +1,7 @@
 import { Pool, type PoolClient } from 'pg';
 import { createHash, randomUUID } from 'node:crypto';
 import { clinic, schedule, type Slot } from './config';
-import type { Appointment } from './appointment-history';
-import type { Booking } from './service';
+import type { Appointment, Booking } from './service';
 
 export const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 export type Selection = {
@@ -117,11 +116,11 @@ export class PostgresStore {
     return slots.filter(s => !booked.has(s.id));
   }
 
-  async appointments(ids: string[]): Promise<Appointment[]> {
+  async appointments(): Promise<Appointment[]> {
     return (await this.pool.query<Appointment>(
       `SELECT b.id, s.starts_at::text, s.timezone
        FROM public.bookings b JOIN public.slots s ON s.id = b.slot_id
-       WHERE b.id::text = ANY($1::text[]) ORDER BY s.starts_at DESC`, [ids],
+       ORDER BY s.starts_at DESC, b.id`,
     )).rows;
   }
 

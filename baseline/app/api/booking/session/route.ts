@@ -1,4 +1,3 @@
-import { appointmentCookie } from '@/lib/booking/appointment-history';
 import { browserSession, sessionCookie, bookingHandler } from '@/lib/booking/http';
 import { voiceSessions } from '@/lib/booking/voice-session';
 export const runtime = 'nodejs';
@@ -17,11 +16,7 @@ async function post(request: Request) {
     reference = body.reference;
   } catch { return Response.json({ ok: false, code: 'INVALID_ARGUMENTS' }, { status: 400 }); }
   const result = await voiceSessions().confirm(session, reference);
-  const headers = new Headers({ 'Cache-Control': 'no-store' });
-  if (result.ok) {
-    headers.append('Set-Cookie', appointmentCookie(result.booking.id, new URL(request.url).protocol === 'https:'));
-  }
-  return Response.json(result, { headers });
+  return Response.json(result, { headers: { 'Cache-Control': 'no-store' } });
 }
 async function remove(request: Request) {
   const session = await browserSession(request);

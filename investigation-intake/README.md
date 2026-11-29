@@ -8,4 +8,4 @@ This Node service is deployed separately from Doc Care. Its Postgres database be
 
 The browser posts to Doc Care. Doc Care forwards the validated report with the server token and a submission key. Retrying an identical submission with the same key returns success without inserting another row. A new row has no triage decision and is eligible for the future New queue.
 
-My Appointments uses the separate Doc Care booking database. It shows confirmed demo bookings made after this change in the current browser. Guest history cookies expire after 30 days. For history to persist across local server restarts, set a stable `BOOKING_APPROVAL_SECRET` in Doc Care.
+My Appointments lists all confirmed demo bookings from the separate Doc Care booking database. The page is visible to all demo visitors.

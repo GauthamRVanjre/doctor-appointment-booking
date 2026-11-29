@@ -4,11 +4,13 @@ import { useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
-const fields = [
-  { name: 'description', label: 'What happened?', maxLength: 1500, required: true },
-  { name: 'expected_behavior', label: 'What did you expect?', maxLength: 1000, required: true },
-  { name: 'reproduction_details', label: 'Steps to reproduce or error message (optional)', maxLength: 1500, required: false },
+const categories = [
+  { value: 'booking', label: 'Booking an appointment' },
+  { value: 'my-appointments', label: 'My Appointments' },
+  { value: 'other', label: 'Something else' },
 ] as const;
+
+const fieldClass = 'mt-2 block w-full rounded-lg border border-input bg-background px-3 py-2 text-base focus-visible:outline-ring';
 
 export function ReportProblemForm() {
   const submission = useRef<{ key: string; contents: string } | null>(null);
@@ -21,9 +23,13 @@ export function ReportProblemForm() {
     event.preventDefault();
     if (busy.current) return;
     const form = new FormData(event.currentTarget);
-    const values = Object.fromEntries(fields.map(({ name }) => [name, String(form.get(name) ?? '').trim()]));
-    if (!values.description || !values.expected_behavior) {
-      setError('Describe what happened and what you expected.');
+    const values = {
+      description: String(form.get('subject') ?? '').trim(),
+      category: String(form.get('category') ?? ''),
+      expected_behavior: String(form.get('details') ?? '').trim(),
+    };
+    if (!values.description || !values.category || !values.expected_behavior) {
+      setError('Enter a subject, choose where the issue happened, and describe the issue.');
       return;
     }
     const contents = JSON.stringify(values);
@@ -60,13 +66,26 @@ export function ReportProblemForm() {
 
   return (
     <form onSubmit={submit} className="mt-6 space-y-5 rounded-xl border border-border bg-card p-5 sm:p-6">
-      {fields.map(({ name, label, maxLength, required }) => (
-        <div key={name}>
-          <label htmlFor={name} className="block text-sm font-semibold">{label}</label>
-          <textarea id={name} name={name} required={required} maxLength={maxLength} rows={3} disabled={pending}
-            className="mt-2 block w-full rounded-lg border border-input bg-background px-3 py-2 text-base focus-visible:outline-ring" />
-        </div>
-      ))}
+      <div>
+        <label htmlFor="subject" className="block text-sm font-semibold">What happened?</label>
+        <input id="subject" name="subject" type="text" required maxLength={120} disabled={pending}
+          placeholder="e.g. I couldn’t confirm my appointment" className={fieldClass} />
+      </div>
+      <div>
+        <label htmlFor="category" className="block text-sm font-semibold">Where did the problem happen?</label>
+        <select id="category" name="category" defaultValue="" required disabled={pending} className={fieldClass}>
+          <option value="" disabled>Select an area</option>
+          {categories.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </div>
+      <div>
+        <label htmlFor="details" className="block text-sm font-semibold">Describe the problem</label>
+        <p id="details-hint" className="mt-1 text-sm text-muted-foreground">
+          Tell us what you were trying to do, what happened, and what you expected.
+        </p>
+        <textarea id="details" name="details" aria-describedby="details-hint" required maxLength={1000}
+          rows={4} disabled={pending} className={fieldClass} />
+      </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <Button type="submit" disabled={pending}>{pending ? 'Submitting…' : 'Submit report'}</Button>
     </form>

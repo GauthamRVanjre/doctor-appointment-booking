@@ -15,8 +15,7 @@ async function post(request: Request) {
     if (!body || Object.keys(body).length !== 1 || typeof body.reference !== 'string') throw new Error();
     reference = body.reference;
   } catch { return Response.json({ ok: false, code: 'INVALID_ARGUMENTS' }, { status: 400 }); }
-  const result = await voiceSessions().confirm(session, reference);
-  return Response.json(result, { headers: { 'Cache-Control': 'no-store' } });
+  return Response.json(await voiceSessions().confirm(session, reference), { headers: { 'Cache-Control': 'no-store' } });
 }
 async function remove(request: Request) {
   const session = await browserSession(request);

@@ -3,7 +3,7 @@ import { ClinicBrand } from './ClinicBrand';
 
 const links = [
   { href: '/report-a-problem', label: 'Report a problem' },
-  { href: '/my-appointments', label: 'My Appointments' },
+  { href: '/my-appointments', label: 'Demo Appointments' },
 ] as const;
 
 export function ClinicHeader({ current }: { current?: (typeof links)[number]['href'] }) {

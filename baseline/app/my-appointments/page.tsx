@@ -5,7 +5,7 @@ import { clinic } from '@/lib/booking/config';
 import { postgresStore } from '@/lib/booking/postgres';
 import { BookingService, type Appointment } from '@/lib/booking/service';
 
-export const metadata: Metadata = { title: 'My Appointments | Doc Care' };
+export const metadata: Metadata = { title: 'Demo Appointments | Doc Care' };
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
@@ -31,7 +31,7 @@ export default async function MyAppointmentsPage() {
     <div className="mx-auto w-full max-w-7xl px-5 sm:px-10 lg:px-14">
       <ClinicHeader current="/my-appointments" />
       <main className="mx-auto max-w-3xl py-10 sm:py-14">
-        <h1 className="text-2xl font-semibold tracking-tight">My Appointments</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Demo Appointments</h1>
         <p className="mt-2 text-sm text-muted-foreground">All confirmed demo bookings.</p>
         {unavailable ? (
           <p role="alert" className="mt-6 rounded-xl border border-border bg-card p-5">Appointments are temporarily unavailable. Try refreshing the page.</p>

@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 
 const categories = [
   { value: 'booking', label: 'Booking an appointment' },
-  { value: 'my-appointments', label: 'My Appointments' },
+  { value: 'my-appointments', label: 'Demo Appointments' },
   { value: 'other', label: 'Something else' },
 ] as const;
 
